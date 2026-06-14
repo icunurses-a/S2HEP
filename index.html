@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Education Mastery Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@300;400;600;700&display=swap');
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        body {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 40vw; height: 40vw; background: rgba(59, 130, 246, 0.4); }
+        .blob-2 { bottom: -10%; right: -10%; width: 35vw; height: 35vw; background: rgba(147, 51, 234, 0.4); animation-delay: -5s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(16, 185, 129, 0.3); animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(10%, 15%) scale(1.2); }
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            box-shadow: var(--glass-shadow);
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .glass-btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        /* Flashcard Animations */
+        .perspective { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+
+        /* Focus Mode overrides */
+        body.focus-mode {
+            background: #0f172a; /* Solid dark color */
+            animation: none;
+        }
+        body.focus-mode .blob { display: none; }
+        body.focus-mode .glass { 
+            background: #1e293b;
+            backdrop-filter: none;
+            border-color: #334155;
+            box-shadow: none;
+        }
+
+        /* Timers */
+        .pulse-danger { animation: pulseRed 1s infinite; }
+        @keyframes pulseRed {
+            0% { color: #ef4444; text-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+            50% { color: #f87171; text-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+            100% { color: #ef4444; text-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+        }
+
+        /* Hide elements dynamically */
+        .hidden-view { display: none !important; }
+        
+        /* Option Selection */
+        .option-selected { background: rgba(59, 130, 246, 0.5) !important; border-color: #60a5fa !important; }
+        .option-correct { background: rgba(16, 185, 129, 0.5) !important; border-color: #34d399 !important; }
+        .option-incorrect { background: rgba(239, 68, 68, 0.5) !important; border-color: #f87171 !important; }
+    </style>
+</head>
+<body class="antialiased text-gray-100 flex flex-col items-center justify-center p-4 sm:p-8 relative">
+
+    <!-- Background Animated Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Top Navigation & Controls -->
+    <nav class="fixed top-0 left-0 w-full p-4 flex justify-between items-center z-50 pointer-events-none">
+        <div class="glass-panel px-4 py-2 pointer-events-auto flex gap-4">
+            <button onclick="app.navigate('home')" class="hover:text-blue-400 transition" title="Home"><i class="fas fa-home"></i></button>
+            <button onclick="app.toggleSound()" class="hover:text-blue-400 transition" id="btnSound" title="Toggle Sound"><i class="fas fa-volume-up"></i></button>
+        </div>
+        <div class="glass-panel px-4 py-2 pointer-events-auto flex gap-4">
+            <button onclick="app.toggleFocusMode()" class="hover:text-yellow-400 transition" id="btnFocus" title="Focus Mode"><i class="fas fa-eye"></i></button>
+            <button onclick="app.toggleFullScreen()" class="hover:text-green-400 transition" id="btnFullscreen" title="Full Screen"><i class="fas fa-expand"></i></button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div id="appContainer" class="glass w-full max-w-5xl p-6 sm:p-10 relative mt-12 z-10 transition-all duration-500">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-section text-center space-y-8">
+            <h1 class="text-4xl sm:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-300 via-purple-300 to-green-300 drop-shadow-lg">
+                Health Education Pro
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto">
+                Master 80 crucial concepts in Teaching Strategies, Cultural Attributes, Clinical Teaching, and Public Policy.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                <button onclick="app.navigate('setup-quiz')" class="glass-btn p-8 rounded-2xl flex flex-col items-center gap-4 group">
+                    <i class="fas fa-graduation-cap text-5xl text-blue-400 group-hover:scale-110 transition-transform"></i>
+                    <h2 class="text-2xl font-bold">Quiz Mode</h2>
+                    <p class="text-sm text-gray-300">Test your knowledge with timed challenges.</p>
+                </button>
+                <button onclick="app.navigate('setup-flashcards')" class="glass-btn p-8 rounded-2xl flex flex-col items-center gap-4 group">
+                    <i class="fas fa-layer-group text-5xl text-purple-400 group-hover:scale-110 transition-transform"></i>
+                    <h2 class="text-2xl font-bold">Flashcards</h2>
+                    <p class="text-sm text-gray-300">Spaced repetition for deep memorization.</p>
+                </button>
+                <button onclick="app.navigate('stats')" class="glass-btn p-8 rounded-2xl flex flex-col items-center gap-4 group">
+                    <i class="fas fa-chart-pie text-5xl text-green-400 group-hover:scale-110 transition-transform"></i>
+                    <h2 class="text-2xl font-bold">Progress Stats</h2>
+                    <p class="text-sm text-gray-300">Track your accuracy and learning history.</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- SETUP QUIZ VIEW -->
+        <div id="view-setup-quiz" class="view-section hidden-view space-y-6">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-500 pb-4">
+                <h2 class="text-3xl font-bold">Quiz Configuration</h2>
+                <button onclick="app.navigate('home')" class="text-gray-300 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <label class="block text-lg font-semibold">Select Topics</label>
+                    <div id="quizTopicsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-lg font-semibold mb-2">Number of Questions: <span id="qCountLabel" class="text-blue-300">20</span></label>
+                        <input type="range" id="qCountInput" min="5" max="80" value="20" step="5" class="w-full accent-blue-500" oninput="document.getElementById('qCountLabel').innerText = this.value">
+                    </div>
+                    <div>
+                        <label class="block text-lg font-semibold mb-2">Difficulty / Timer</label>
+                        <select id="qTimerSelect" class="w-full glass-panel p-3 outline-none focus:ring-2 ring-blue-500 text-gray-800 font-semibold" style="background: rgba(255,255,255,0.9);">
+                            <option value="0">No Timer (Relaxed)</option>
+                            <option value="60" selected>60s per Question (Normal)</option>
+                            <option value="30">30s per Question (Hard)</option>
+                            <option value="15">15s per Question (Expert)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" id="gameModeToggle" class="w-6 h-6 accent-purple-500 cursor-pointer">
+                        <label for="gameModeToggle" class="text-lg font-semibold cursor-pointer">Enable Game Mode <span class="text-sm text-gray-300 block font-normal">(Score multiplier based on speed, immersive UI)</span></label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="app.startQuiz()" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105 active:scale-95">
+                    Start Quiz <i class="fas fa-play ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ACTIVE QUIZ VIEW -->
+        <div id="view-active-quiz" class="view-section hidden-view flex flex-col h-full min-h-[60vh]">
+            <!-- Header: Progress & Timer -->
+            <div class="flex justify-between items-end border-b border-gray-500/50 pb-4 mb-6">
+                <div>
+                    <span class="text-sm text-gray-300 uppercase tracking-wider" id="quizTopicDisplay">Topic</span>
+                    <h3 class="text-xl font-bold">Question <span id="quizCurrentQNum">1</span> / <span id="quizTotalQNum">20</span></h3>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <div id="gameScoreContainer" class="hidden-view text-right">
+                        <span class="text-sm text-purple-300 uppercase font-bold">Score</span>
+                        <div class="text-2xl font-black text-purple-400" id="quizScoreDisplay">0</div>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-sm text-gray-300 uppercase block">Time</span>
+                        <div id="quizTimerDisplay" class="text-3xl font-mono font-bold tracking-widest text-blue-300">--:--</div>
+                    </div>
+                    <button onclick="app.togglePause()" class="glass-btn w-12 h-12 rounded-full flex items-center justify-center text-yellow-300 hover:text-yellow-100">
+                        <i class="fas fa-pause text-xl" id="pauseIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-700 h-2 rounded-full mb-8 overflow-hidden">
+                <div id="quizProgressBar" class="bg-gradient-to-r from-blue-400 to-green-400 h-2 rounded-full transition-all duration-300 w-0"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="flex-grow flex flex-col justify-center gap-8">
+                <div class="glass-panel p-6 sm:p-8 text-center text-xl sm:text-2xl font-semibold leading-relaxed" dir="auto">
+                    <p id="quizQuestionEn" class="mb-4 text-gray-100"></p>
+                    <p id="quizQuestionAr" class="text-blue-200 font-cairo"></p>
+                </div>
+
+                <div id="quizOptionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options populated via JS -->
+                </div>
+            </div>
+
+            <!-- Controls & Rationale -->
+            <div class="mt-8 flex flex-col items-center">
+                <div id="quizRationale" class="hidden glass-panel p-4 mb-6 w-full text-left border-l-4 border-blue-500 bg-blue-900/20">
+                    <h4 class="font-bold text-blue-300 mb-2"><i class="fas fa-lightbulb mr-2"></i>Rationale</h4>
+                    <p id="quizRationaleText" class="text-gray-200 text-sm md:text-base"></p>
+                </div>
+                <button id="btnNextQuestion" onclick="app.handleNextQuestion()" class="hidden bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-12 rounded-full text-lg shadow-lg transition-transform hover:scale-105 active:scale-95">
+                    Next Question <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+            
+            <!-- Pause Overlay -->
+            <div id="pauseOverlay" class="absolute inset-0 bg-black/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center rounded-xl hidden-view">
+                <h2 class="text-5xl font-bold text-white mb-4 tracking-widest uppercase">PAUSED</h2>
+                <p class="text-gray-300 mb-8 text-lg">Take a breath. You're doing great!</p>
+                <div class="flex gap-4">
+                    <button onclick="app.togglePause()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full text-lg">Resume</button>
+                    <button onclick="app.quitQuiz()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-8 rounded-full text-lg">Quit Quiz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ RESULTS VIEW -->
+        <div id="view-quiz-results" class="view-section hidden-view text-center space-y-8 py-8">
+            <h2 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">Quiz Completed!</h2>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="glass-panel p-6 rounded-2xl min-w-[200px]">
+                    <h3 class="text-gray-300 uppercase text-sm font-bold mb-2">Accuracy</h3>
+                    <div class="text-5xl font-black text-white"><span id="resAccuracy">0</span>%</div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl min-w-[200px]">
+                    <h3 class="text-gray-300 uppercase text-sm font-bold mb-2">Correct Answers</h3>
+                    <div class="text-5xl font-black text-green-400"><span id="resCorrect">0</span>/<span id="resTotal">0</span></div>
+                </div>
+                <div id="resScoreCard" class="hidden-view glass-panel p-6 rounded-2xl min-w-[200px]">
+                    <h3 class="text-gray-300 uppercase text-sm font-bold mb-2">Total Score</h3>
+                    <div class="text-5xl font-black text-purple-400" id="resScore">0</div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 max-w-2xl mx-auto text-left">
+                <h3 class="text-xl font-bold mb-4 border-b border-gray-600 pb-2">Performance Breakdown</h3>
+                <div id="resTopicBreakdown" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4 mt-8">
+                <button onclick="app.navigate('home')" class="glass-btn py-3 px-8 rounded-full font-bold">Return Home</button>
+                <button onclick="app.startQuiz()" class="bg-blue-500 hover:bg-blue-600 py-3 px-8 rounded-full font-bold shadow-lg">Try Again</button>
+            </div>
+        </div>
+
+        <!-- FLASHCARDS SETUP -->
+        <div id="view-setup-flashcards" class="view-section hidden-view space-y-6">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-500 pb-4">
+                <h2 class="text-3xl font-bold">Flashcards Configuration</h2>
+                <button onclick="app.navigate('home')" class="text-gray-300 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <label class="block text-lg font-semibold">Select Topics</label>
+                    <div id="fcTopicsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-lg font-semibold mb-2">Number of Cards: <span id="fcCountLabel" class="text-purple-300">All</span></label>
+                        <input type="range" id="fcCountInput" min="5" max="80" value="80" step="5" class="w-full accent-purple-500" oninput="document.getElementById('fcCountLabel').innerText = this.value == 80 ? 'All' : this.value">
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl">
+                        <h4 class="font-bold text-yellow-300 mb-2"><i class="fas fa-info-circle mr-2"></i>Spaced Repetition</h4>
+                        <p class="text-sm text-gray-300">Rate your knowledge after flipping each card. Cards marked 'Hard' will appear more frequently in future sessions.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="app.startFlashcards()" class="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105 active:scale-95">
+                    Start Flashcards <i class="fas fa-clone ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ACTIVE FLASHCARDS VIEW -->
+        <div id="view-active-flashcards" class="view-section hidden-view flex flex-col h-full min-h-[60vh]">
+            <div class="flex justify-between items-center border-b border-gray-500/50 pb-4 mb-6">
+                <h3 class="text-xl font-bold">Card <span id="fcCurrentNum">1</span> / <span id="fcTotalNum">80</span></h3>
+                <button onclick="app.navigate('home')" class="glass-btn px-4 py-2 rounded-lg text-sm">Exit</button>
+            </div>
+
+            <div class="flex-grow flex items-center justify-center perspective w-full max-w-3xl mx-auto h-[400px]">
+                <!-- Card Container -->
+                <div id="flashcard" class="relative w-full h-full preserve-3d card-inner cursor-pointer" onclick="app.flipFlashcard()">
+                    
+                    <!-- Front (Question) -->
+                    <div class="absolute inset-0 backface-hidden glass flex flex-col items-center justify-center p-8 text-center shadow-2xl rounded-2xl border-t border-white/30 bg-gradient-to-br from-blue-900/50 to-purple-900/50">
+                        <span class="absolute top-4 right-4 text-xs font-bold text-purple-300 bg-purple-900/50 px-2 py-1 rounded uppercase tracking-wider" id="fcTopicLabel">Topic</span>
+                        <i class="fas fa-question-circle text-4xl text-gray-400/50 mb-4"></i>
+                        <p id="fcQuestionEn" class="text-2xl font-bold mb-4"></p>
+                        <p id="fcQuestionAr" class="text-xl text-blue-200 font-cairo" dir="rtl"></p>
+                        <div class="absolute bottom-6 text-sm text-gray-400 animate-pulse"><i class="fas fa-hand-pointer mr-2"></i>Click to Flip</div>
+                    </div>
+                    
+                    <!-- Back (Answer + Rationale) -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 glass flex flex-col items-center justify-center p-8 text-center shadow-2xl rounded-2xl border-t border-white/30 bg-gradient-to-br from-green-900/50 to-emerald-900/50">
+                        <h4 class="text-green-400 font-bold uppercase tracking-widest mb-4">Answer</h4>
+                        <p id="fcAnswer" class="text-2xl font-bold mb-6 text-white"></p>
+                        
+                        <div class="bg-black/30 p-4 rounded-xl w-full">
+                            <h5 class="text-sm text-yellow-300 font-bold mb-2"><i class="fas fa-lightbulb mr-1"></i> Rationale</h5>
+                            <p id="fcRationale" class="text-sm text-gray-200" dir="auto"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Difficulty Controls (Hidden until flipped) -->
+            <div id="fcControls" class="mt-8 flex justify-center gap-4 opacity-0 pointer-events-none transition-opacity duration-300">
+                <button onclick="app.nextFlashcard('hard')" class="bg-red-500/20 border border-red-500 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                    Hard <span class="text-xs block font-normal text-red-200">Review Soon</span>
+                </button>
+                <button onclick="app.nextFlashcard('good')" class="bg-blue-500/20 border border-blue-500 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                    Good <span class="text-xs block font-normal text-blue-200">Standard</span>
+                </button>
+                <button onclick="app.nextFlashcard('easy')" class="bg-green-500/20 border border-green-500 hover:bg-green-500 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                    Easy <span class="text-xs block font-normal text-green-200">Review Later</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STATS VIEW -->
+        <div id="view-stats" class="view-section hidden-view space-y-6">
+             <div class="flex justify-between items-center mb-6 border-b border-gray-500 pb-4">
+                <h2 class="text-3xl font-bold">Performance Analytics</h2>
+                <button onclick="app.navigate('home')" class="text-gray-300 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="glass-panel p-4 text-center rounded-xl">
+                    <div class="text-sm text-gray-400 uppercase">Quizzes Taken</div>
+                    <div class="text-3xl font-bold text-blue-400" id="statQuizzes">0</div>
+                </div>
+                <div class="glass-panel p-4 text-center rounded-xl">
+                    <div class="text-sm text-gray-400 uppercase">Avg Score</div>
+                    <div class="text-3xl font-bold text-green-400"><span id="statAvgScore">0</span>%</div>
+                </div>
+                <div class="glass-panel p-4 text-center rounded-xl">
+                    <div class="text-sm text-gray-400 uppercase">Cards Mastered</div>
+                    <div class="text-3xl font-bold text-purple-400"><span id="statCards">0</span>/80</div>
+                </div>
+                <div class="glass-panel p-4 text-center rounded-xl">
+                    <div class="text-sm text-gray-400 uppercase">Total Play Time</div>
+                    <div class="text-3xl font-bold text-yellow-400" id="statTime">0m</div>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 rounded-xl">
+                <h3 class="text-xl font-bold mb-4">Activity Log</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-600 text-gray-400">
+                                <th class="p-3">Date</th>
+                                <th class="p-3">Mode</th>
+                                <th class="p-3">Questions</th>
+                                <th class="p-3">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statHistoryLog" class="text-sm">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <button onclick="app.clearData()" class="mt-4 text-sm text-red-400 hover:text-red-300 underline"><i class="fas fa-trash-alt mr-1"></i> Clear All Data</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. DATA SOURCE (80 MCQs Extracted from PDF) ---
+        const rawData = [
+            // Category 1: Teaching Strategies (1-10)
+            { c: "Teaching Strategies", q: "Which teaching strategy encourages active learner participation through discussion and problem-solving?", a: "ما هي استراتيجية التدريس التي تشجع مشاركة المتعلم الفعالة من خلال المناقشة وحل المشكلات؟", o: ["A. Lecture المحاضرة", "B. Demonstration العرض العملي", "C. Group discussion المناقشة الجماعية", "D. Self-study التعلم الذاتي"], an: 2, r: "Group discussion actively involves learners in sharing ideas and solving problems together." },
+            { c: "Teaching Strategies", q: "Which teaching method is most appropriate for teaching a psychomotor skill?", a: "ما الطريقة التعليمية الأنسب لتعليم المهارة الحركية؟", o: ["A. Role play تمثيل الأدوار", "B. Demonstration العرض العملي", "C. Debate المناظرة", "D. Lecture المحاضرة"], an: 1, r: "Demonstration allows learners to observe the physical steps of a skill before practicing it." },
+            { c: "Teaching Strategies", q: "Which of the following is considered a teaching method?", a: "أي مما يلي يُعد طريقة تدريس؟", o: ["A. Learning objective هدف تعليمي", "B. Evaluation tool أداة تقييم", "C. Teaching plan خطة تعليمية", "D. A way information is taught طريقة يتم بها تعليم المعلومات"], an: 3, r: "A teaching method is the specific mechanism or way information is delivered to the learner." },
+            { c: "Teaching Strategies", q: "Which teaching method involves face-to-face individualized instruction?", a: "أي طريقة تدريس تتضمن تعليما فرديا وجهاً لوجه؟", o: ["A. Self-instruction التعليم الذاتي", "B. Lecture المحاضرة", "C. Group discussion المناقشة الجماعية", "D. One-to-one instruction التعليم الفردي"], an: 3, r: "One-to-one instruction provides direct, tailored face-to-face interaction between educator and learner." },
+            { c: "Teaching Strategies", q: "Which teaching strategy promotes critical thinking among learners?", a: "أي استراتيجية تدريس تعزز التفكير النقدي لدى المتعلمين؟", o: ["A. Memorization الحفظ", "B. Reading only القراءة فقط", "C. Problem-based learning التعلم القائم على حل المشكلات", "D. Observation only الملاحظة فقط"], an: 2, r: "Problem-based learning forces learners to analyze, synthesize, and evaluate information to find solutions." },
+            { c: "Teaching Strategies", q: "Which teaching method allows learners to practice communication skills in simulated situations?", a: "أي طريقة تدريس تسمح للمتعلمين بممارسة مهارات التواصل في مواقف محاكاة؟", o: ["A. Lecture المحاضرة", "B. Demonstration العرض العملي", "C. Role play تمثيل الأدوار", "D. Self-study التعلم الذاتي"], an: 2, r: "Role play immerses learners in realistic scenarios where they can safely practice communication." },
+            { c: "Teaching Strategies", q: "A nurse asks learners questions throughout the session to maintain attention. Which strategy is being used?", a: "تطرح الممرضة أسئلة أثناء الجلسة للحفاظ على انتباه المتعلمين. ما الاستراتيجية المستخدمة؟", o: ["A. Lecture only محاضرة فقط", "B. Demonstration only", "C. Question-and-answer طريقة السؤال والجواب", "D. Debate مناظرة"], an: 2, r: "The Q&A method checks for understanding and actively re-engages the audience." },
+            { c: "Teaching Strategies", q: "Which factor should be considered when selecting a teaching strategy?", a: "ما العامل الذي يجب أخذه في الاعتبار عند اختيار استراتيجية التدريس؟", o: ["A. Teacher preference only رغبة المعلم فقط", "B. Learner characteristics خصائص المتعلم", "C. Classroom size only حجم القاعة فقط", "D. Cost only التكلفة فقط"], an: 1, r: "Strategies must be tailored to the learner's age, literacy, culture, and learning style." },
+            { c: "Teaching Strategies", q: "Which teaching strategy is learner-centered?", a: "أي استراتيجية تدريس تتمحور حول المتعلم؟", o: ["A. Lecture المحاضرة", "B. Passive listening الاستماع السلبي", "C. Group discussion المناقشة الجماعية", "D. Reading aloud القراءة الجهرية"], an: 2, r: "Group discussions shift the focus from the instructor to the learners' experiences and interactions." },
+            { c: "Teaching Strategies", q: "Which of the following is an advantage of group discussion?", a: "ما إحدى مزايا المناقشة الجماعية؟", o: ["A. No interaction عدم التفاعل", "B. Limited participation مشاركة محدودة", "C. Exchange of ideas تبادل الأفكار", "D. Teacher domination سيطرة المعلم"], an: 2, r: "Group discussions allow peers to learn from each other's diverse perspectives." },
+            
+            // Category 2: Gender, Socioeconomic, and Cultural (11-20)
+            { c: "Cultural Attributes", q: "A patient cannot attend health education sessions because transportation is unavailable. Which factor affects learning?", a: "لا يستطيع المريض حضور جلسات التثقيف الصحي بسبب عدم توفر وسائل النقل. ما العامل المؤثر ؟", o: ["A. Biological factor عامل حيوي", "B. Gender role الدور الجندري", "C. Living conditions ظروف المعيشة", "D. Learning style نمط التعلم"], an: 2, r: "Living conditions/socioeconomic factors like transport directly impact access to care." },
+            { c: "Cultural Attributes", q: "According to Campinha-Bacote Model, which component reflects willingness to become culturally competent?", a: "وفق نموذج كامبينها - باكوت، أي عنصر يعكس الرغبة في اكتساب الكفاءة الثقافية؟", o: ["A. Cultural desire الرغبة الثقافية", "B. Cultural awareness الوعي الثقافي", "C. Cultural knowledge المعرفة الثقافية", "D. Cultural skill المهارة الثقافية"], an: 0, r: "Cultural desire is the intrinsic motivation of the healthcare provider to want to engage in cultural competence." },
+            { c: "Cultural Attributes", q: "Which factor may affect a person's ability to understand health information?", a: "أي عامل قد يؤثر على قدرة الشخص على فهم المعلومات الصحية؟", o: ["A. Hair color لون الشعر", "B. Literacy level مستوى التعليم والقراءة", "C. Height الطول", "D. Blood type فصيلة الدم"], an: 1, r: "Literacy determines a patient's capacity to read, comprehend, and act on health instructions." },
+            { c: "Cultural Attributes", q: "Which nursing action demonstrates cultural sensitivity?", a: "أي إجراء تمريضي يُظهر حساسية ثقافية؟", o: ["A. Ignoring beliefs تجاهل المعتقدات", "B. Assuming all patients are alike", "C. Respecting cultural practices احترام الممارسات الثقافية", "D. Using one approach for all"], an: 2, r: "Cultural sensitivity involves recognizing and respecting patients' unique cultural backgrounds." },
+            { c: "Cultural Attributes", q: "Which factor is an example of a socioeconomic attribute?", a: "أي عامل يُعد مثالاً على صفة اجتماعية اقتصادية؟", o: ["A. Eye color لون العين", "B. Religion الدين", "C. Income level مستوى الدخل", "D. Blood group فصيلة الدم"], an: 2, r: "Income directly dictates a patient's socioeconomic status and resources." },
+            { c: "Cultural Attributes", q: "Which nursing role supports equal access to education for all learners?", a: "أي دور تمريضي يدعم المساواة في الوصول إلى التعليم لجميع المتعلمين؟", o: ["A. Limiting resources تقييد الموارد", "B. Ignoring referrals تجاهل التحويلات", "C. Avoiding assistive devices تجنب الوسائل المساعدة", "D. Providing equal learning opportunities توفير فرص تعلم متساوية"], an: 3, r: "Advocating for equal access is a core ethical responsibility in nursing." },
+            { c: "Cultural Attributes", q: "Which cultural competence component involves examining personal biases?", a: "أي عنصر من عناصر الكفاءة الثقافية يتضمن فحص التحيزات الشخصية؟", o: ["A. Cultural awareness الوعي الثقافي", "B. Cultural skill المهارة الثقافية", "C. Cultural encounter اللقاء الثقافي", "D. Cultural desire الرغبة الثقافية"], an: 0, r: "Awareness is the self-examination of one's own background and identifying inherent biases." },
+            { c: "Cultural Attributes", q: "A patient prefers educational materials in their native language. What should the nurse do?", a: "يفضل المريض المواد التعليمية بلغته الأم. ماذا يجب أن تفعل الممرضة؟", o: ["A. Refuse request رفض الطلب", "B. Delay teaching تأجيل التعليم", "C. Provide translated materials توفير مواد مترجمة", "D. Cancel teaching إلغاء التعليم"], an: 2, r: "Providing materials in the native language ensures comprehension and adherence to care." },
+            { c: "Cultural Attributes", q: "Which factor is most likely to affect health literacy?", a: "أي عامل يؤثر غالبًا على الثقافة الصحية؟", o: ["A. Blood pressure ضغط الدم", "B. Weight الوزن", "C. Educational level المستوى التعليمي", "D. Eye color لون العين"], an: 2, r: "General educational level strongly correlates with specialized health literacy." },
+            { c: "Cultural Attributes", q: "Which action promotes culturally competent care?", a: "أي إجراء يعزز الرعاية ذات الكفاءة الثقافية؟", o: ["A. Stereotyping تصنيف المرضى", "B. Ignoring traditions تجاهل التقاليد", "C. Respecting differences احترام الاختلافات الثقافية", "D. Treating identically معاملة الجميع بنفس الطريقة"], an: 2, r: "Respecting differences allows for individualized care plans that align with patient values." },
+
+            // Category 3: Disabilities and Chronic Illnesses (21-30)
+            { c: "Disabilities & Illness", q: "Which of the following is a major impact of chronic illness on learners?", a: "أي مما يلي يُعد تأثيرًا رئيسيًا للمرض المزمن على المتعلمين؟", o: ["A. Increased reflexes زيادة ردود الأفعال", "B. Long-term self-care burden عبء الرعاية الذاتية", "C. Improved memory تحسن الذاكرة", "D. Reduced needs انخفاض الاحتياجات التعليمية"], an: 1, r: "Chronic illness requires lifelong management and persistent self-care efforts." },
+            { c: "Disabilities & Illness", q: "What is the primary goal of teaching a patient with a chronic illness?", a: "ما الهدف الأساسي من تعليم المريض المصاب بمرض مزمن؟", o: ["A. Dependence الاعتماد على الآخرين", "B. Avoiding treatment تجنب العلاج", "C. Self-management الإدارة الذاتية للصحة", "D. Isolation العزلة عن المجتمع"], an: 2, r: "Empowering patients to manage their own symptoms and treatments improves quality of life." },
+            { c: "Disabilities & Illness", q: "Which teaching adaptation may help a learner with visual impairment?", a: "أي تعديل تعليمي قد يساعد المتعلم الذي يعاني من إعاقة بصرية؟", o: ["A. Small print مواد مطبوعة بخط صغير", "B. Large-print materials مواد بخط كبير", "C. No written materials عدم تقديم مواد", "D. Fast lectures محاضرات سريعة"], an: 1, r: "Large print, high contrast, and good lighting compensate for visual deficits." },
+            { c: "Disabilities & Illness", q: "Which teaching strategy is effective for learners with hearing impairment?", a: "أي استراتيجية تعليمية فعالة للمتعلمين ذوي الإعاقة السمعية؟", o: ["A. Speaking from behind التحدث من الخلف", "B. Covering the mouth تغطية الفم", "C. Using visual aids استخدام الوسائل البصرية", "D. Reducing eye contact تقليل التواصل البصري"], an: 2, r: "Visual aids supplement the lack of auditory input, ensuring information is conveyed." },
+            { c: "Disabilities & Illness", q: "Which nursing action supports learners with disabilities?", a: "أي إجراء تمريضي يدعم المتعلمين ذوي الإعاقة؟", o: ["A. Ignoring limitations تجاهل القيود", "B. Using one method استخدام طريقة واحدة", "C. Individualizing methods تفصيل طرق التعليم حسب الحاجة", "D. Avoiding communication تجنب التواصل"], an: 2, r: "Every disability is different; individualizing the approach ensures accessibility." },
+            { c: "Disabilities & Illness", q: "Which factor should be assessed before teaching a learner with a disability?", a: "ما العامل الذي يجب تقييمه قبل تعليم متعلم لديه إعاقة؟", o: ["A. Favorite color اللون المفضل", "B. Marital status الحالة الاجتماعية", "C. Functional abilities القدرات الوظيفية", "D. Birth order ترتيب الميلاد"], an: 2, r: "Knowing functional abilities helps determine what physical or cognitive barriers exist." },
+            { c: "Disabilities & Illness", q: "What is an important principle when teaching patients with chronic illness?", a: "ما مبدأ مهم عند تعليم المرضى المصابين بأمراض مزمنة؟", o: ["A. Provide all at once تقديم جميع المعلومات دفعة واحدة", "B. Focus only on disease التركيز على المرض", "C. Reinforce learning over time تعزيز التعلم مع مرور الوقت", "D. Avoid follow-up تجنب المتابعة"], an: 2, r: "Spaced repetition and ongoing reinforcement help patients integrate complex routines." },
+            { c: "Disabilities & Illness", q: "Which assistive device may support communication for some learners with disabilities?", a: "أي وسيلة مساعدة قد تدعم التواصل لبعض المتعلمين ذوي الإعاقة؟", o: ["A. Restraints القيود", "B. Sedatives المهدئات", "C. Communication boards لوحات التواصل", "D. Isolation rooms غرف العزل"], an: 2, r: "Communication boards allow non-verbal patients to express their needs and ask questions." },
+            { c: "Disabilities & Illness", q: "Which teaching approach promotes independence in chronic illness?", a: "أي نهج تعليمي يعزز الاستقلالية لدى المرضى المصابين بأمراض مزمنة؟", o: ["A. Doing everything القيام بكل شيء", "B. Limiting participation تقليل المشاركة", "C. Encouraging self-care تشجيع مهارات الرعاية الذاتية", "D. Discouraging questions منع الأسئلة"], an: 2, r: "Teaching them *how* to do it themselves builds self-efficacy and independence." },
+            { c: "Disabilities & Illness", q: "Which of the following is a barrier to learning in chronic illness?", a: "أي مما يلي يُعد عائقًا للتعلم لدى المرضى المصابين بأمراض مزمنة؟", o: ["A. Motivation الدافعية", "B. Support system نظام الدعم", "C. Fatigue الإرهاق", "D. Interest in learning الرغبة في التعلم"], an: 2, r: "Chronic pain and fatigue consume cognitive energy, making learning difficult." },
+
+            // Category 4: Clinical Teaching (31-40)
+            { c: "Clinical Teaching", q: "A clinical instructor closely observes a student performing an injection and provides immediate feedback. What type of supervision is this?", a: "ما نوع الإشراف؟", o: ["A. Co-supervision إشراف مشترك", "B. Indirect supervision إشراف غير مباشر", "C. Direct supervision إشراف مباشر", "D. Self-supervision إشراف ذاتي"], an: 2, r: "Direct supervision implies physical presence and real-time observation and feedback." },
+            { c: "Clinical Teaching", q: "Which of the following is a characteristic of effective clinical teaching?", a: "أي مما يلي يُعد من خصائص التعليم السريري الفعال؟", o: ["A. Teacher-centered التركيز على المعلم", "B. Limited interaction تفاعل محدود", "C. Based on real-life situations مبني على مواقف واقعية", "D. Avoidance of supervision تجنب الإشراف"], an: 2, r: "Clinical teaching thrives on contextual, authentic patient encounters." },
+            { c: "Clinical Teaching", q: "What is the main purpose of clinical teaching?", a: "ما الهدف الرئيسي من التعليم السريري؟", o: ["A. Memorization الحفظ", "B. Theoretical knowledge المعرفة النظرية", "C. Application of theory to practice تطبيق النظرية في الممارسة", "D. Classroom management إدارة الفصل"], an: 2, r: "It bridges the gap between what is learned in class and actual patient care." },
+            { c: "Clinical Teaching", q: "Which method is commonly used in clinical teaching?", a: "أي طريقة تستخدم بشكل شائع في التعليم السريري؟", o: ["A. Storytelling رواية القصص", "B. Bedside teaching التعليم عند سرير المريض", "C. Debate المناظرة", "D. Self-study التعلم الذاتي"], an: 1, r: "Bedside teaching involves the patient and provides direct contextual learning." },
+            { c: "Clinical Teaching", q: "What is the role of feedback in clinical teaching?", a: "ما دور التغذية الراجعة في التعليم السريري؟", o: ["A. Discourage إحباط", "B. Punish معاقبة", "C. Improve performance تحسين الأداء", "D. Increase anxiety زيادة القلق"], an: 2, r: "Constructive feedback highlights strengths and corrects errors to build competence." },
+            { c: "Clinical Teaching", q: "Which supervision type occurs when the instructor is available but not constantly present?", a: "أي نوع من الإشراف يحدث عندما يكون المدرب متاحًا ولكن ليس حاضرًا باستمرار ؟", o: ["A. Direct مباشر", "B. Indirect غير مباشر", "C. Self ذاتي", "D. Peer أقران"], an: 1, r: "Indirect supervision allows autonomy while maintaining a safety net." },
+            { c: "Clinical Teaching", q: "Clinical teaching is most effective when learning experiences are:", a: "يكون التعليم السريري أكثر فعالية عندما تكون خبرات التعلم", o: ["A. Artificial مصطنعة", "B. Repetitive only تكرارية فقط", "C. Relevant and realistic مرتبطة بالواقع وواقعية", "D. Passive سلبية"], an: 2, r: "Realistic scenarios ensure skills are transferable to professional practice." },
+            { c: "Clinical Teaching", q: "Which skill is commonly developed through clinical teaching?", a: "أي مهارة يتم تطويرها عادة من خلال التعليم السريري؟", o: ["A. Memorization الحفظ", "B. Clinical decision-making اتخاذ القرار السريري", "C. Drawing الرسم", "D. Typing speed سرعة الكتابة"], an: 1, r: "Clinical environments force students to assess, prioritize, and make decisions in real time." },
+            { c: "Clinical Teaching", q: "What should a clinical instructor do when a student makes a minor mistake?", a: "ماذا يجب أن يفعل المدرب السريري عندما يرتكب الطالب خطاً بسيطا؟", o: ["A. Ignore it تجاهله", "B. Humiliate إحراج الطالب", "C. Provide constructive feedback تقديم تغذية راجعة بناءة", "D. Remove immediately استبعاد الطالب فورًا"], an: 2, r: "Mistakes are learning opportunities if addressed constructively and safely." },
+            { c: "Clinical Teaching", q: "Which of the following promotes safe clinical learning?", a: "أي مما يلي يعزز التعلم السريري الأمن؟", o: ["A. Lack of supervision غياب الإشراف", "B. No feedback عدم وجود تغذية راجعة", "C. Ignoring policies تجاهل السياسات", "D. Continuous guidance and support التوجيه والدعم المستمران"], an: 3, r: "Guidance ensures patient safety while reducing student anxiety." },
+
+            // Category 5: Evaluation Methods (41-50)
+            { c: "Evaluation Methods", q: "A nursing department evaluates whether all annual goals were achieved. Which type of evaluation is this?", a: "تقييم ما إذا كانت جميع الأهداف السنوية قد تحققت. ما نوع التقييم؟", o: ["A. Summative الختامي", "B. Formative التكويني", "C. Total program تقييم البرنامج ككل", "D. Content المحتوى"], an: 2, r: "Evaluating the entirety of yearly goals reflects a total program evaluation." },
+            { c: "Evaluation Methods", q: "Which guideline recommends beginning an evaluation report with a one-page executive summary?", a: "أي إرشاد يوصي ببدء تقرير التقييم بملخص تنفيذي؟", o: ["A. Use data as intended", "B. Be audience focused ركز على الجمهور المستهدف", "C. Outcome evaluation", "D. Stick to purpose"], an: 1, r: "Busy stakeholders need quick summaries; this tailors the report to the audience." },
+            { c: "Evaluation Methods", q: "Formative evaluation is conducted:", a: "يتم إجراء التقييم التكويني", o: ["A. At end only في النهاية فقط", "B. During program implementation أثناء التنفيذ", "C. Before planning قبل التخطيط", "D. After publication بعد النشر"], an: 1, r: "Formative assessment helps shape and correct a program while it is still happening." },
+            { c: "Evaluation Methods", q: "Summative evaluation is mainly used to:", a: "يستخدم التقييم الختامي بشكل رئيسي من أجل:", o: ["A. Improve ongoing activities تحسين الأنشطة الجارية", "B. Identify needs تحديد الاحتياجات", "C. Determine overall effectiveness تحديد الفعالية النهائية", "D. Select participants اختيار المشاركين"], an: 2, r: "Summative evaluation occurs at the end to summarize absolute impact." },
+            { c: "Evaluation Methods", q: "Which evaluation focuses on learner satisfaction?", a: "أي نوع من التقييم يركز على رضا المتعلمين؟", o: ["A. Outcome النتائج", "B. Process العملية", "C. Impact الأثر", "D. Cost التكلفة"], an: 1, r: "Process evaluation looks at how the program was delivered and if participants liked it." },
+            { c: "Evaluation Methods", q: "Which type of evaluation measures changes in behavior after education?", a: "أي نوع من التقييم يقيس التغيرات السلوكية بعد التعليم؟", o: ["A. Content المحتوى", "B. Process العملية", "C. Outcome النتائج", "D. Resource الموارد"], an: 2, r: "Outcome evaluation specifically targets the short to medium-term behavior or knowledge changes." },
+            { c: "Evaluation Methods", q: "What is the first step in evaluation planning?", a: "ما هي الخطوة الأولى في تخطيط التقييم؟", o: ["A. Analyze results تحليل النتائج", "B. Define objectives تحديد الأهداف", "C. Write report كتابة التقرير", "D. Present findings عرض النتائج"], an: 1, r: "You must know what you are trying to achieve (objectives) before you can measure it." },
+            { c: "Evaluation Methods", q: "Which tool is commonly used to evaluate knowledge gained after teaching?", a: "أي أداة تستخدم عادة لتقييم المعرفة المكتسبة بعد التعليم؟", o: ["A. Observation only الملاحظة", "B. Written test اختبار تحريري", "C. Interview مقابلة", "D. Demonstration العرض العملي"], an: 1, r: "Written tests effectively and objectively measure cognitive knowledge retention." },
+            { c: "Evaluation Methods", q: "Evaluation findings should be:", a: "يجب أن تكون نتائج التقييم", o: ["A. Hidden مخفية", "B. Based on assumptions مبنية على افتراضات", "C. Accurate and objective دقيقة وموضوعية", "D. Influenced by opinions متأثرة بالآراء"], an: 2, r: "Objectivity ensures the evaluation is reliable and valid for future decisions." },
+            { c: "Evaluation Methods", q: "Why is evaluation important in health education?", a: "لماذا يعد التقييم مهما في التثقيف الصحي؟", o: ["A. To increase paperwork", "B. To delay programs", "C. To avoid changes", "D. To determine effectiveness and improve تحديد الفعالية وتحسين النتائج"], an: 3, r: "Evaluation drives evidence-based improvements in educational programs." },
+
+            // Category 6: Technology and Social Marketing (51-60)
+            { c: "Technology & Marketing", q: "Which of the following is an example of mobile health (mHealth)?", a: "أي مما يلي يُعد مثالاً على الصحة المتنقلة (mHealth)؟", o: ["A. Television التلفزيون", "B. Wearable health devices الأجهزة القابلة للارتداء", "C. Newspapers الصحف", "D. Posters الملصقات"], an: 1, r: "Smartwatches and fitness trackers are prime examples of mHealth technologies." },
+            { c: "Technology & Marketing", q: "Which technology allows patients to consult healthcare providers remotely?", a: "أي تقنية تسمح للمرضى باستشارة مقدمي الرعاية عن بعد؟", o: ["A. Radio الراديو", "B. Newspaper الصحيفة", "C. Telehealth الرعاية الصحية عن بعد", "D. Brochure الكتيب"], an: 2, r: "Telehealth utilizes video/audio tech for remote clinical consultations." },
+            { c: "Technology & Marketing", q: "What is the primary purpose of social marketing?", a: "ما الهدف الأساسي للتسويق الاجتماعي؟", o: ["A. Increase profits زيادة الأرباح", "B. Sell products بيع المنتجات", "C. Promote positive behavior change تعزيز التغيير السلوكي", "D. Increase taxes زيادة الضرائب"], an: 2, r: "Social marketing applies commercial marketing principles to achieve social good." },
+            { c: "Technology & Marketing", q: "Which of the following describes 'price' in social marketing?", a: "أي مما يلي يصف 'السعر ' في التسويق الاجتماعي؟", o: ["A. Financial profit الربح المالي", "B. Advertising cost تكلفة الإعلان", "C. Service fee رسوم الخدمة", "D. Cost of behavior change تكلفة تغيير السلوك"], an: 3, r: "Price isn't just money; it's the time, effort, and psychological cost of changing a habit." },
+            { c: "Technology & Marketing", q: "Which of the following is one of the 4 Ps of social marketing?", a: "أي مما يلي يُعد أحد عناصر الـ 4PS في التسويق الاجتماعي؟", o: ["A. Prevention الوقاية", "B. Protection الحماية", "C. Product المنتج", "D. Promotion plan خطة الترويج"], an: 2, r: "The 4 Ps are Product, Price, Place, and Promotion." },
+            { c: "Technology & Marketing", q: "In social marketing, 'place' refers to:", a: "في التسويق الاجتماعي، يشير 'المكان' إلى:", o: ["A. Cost تكلفة الخدمة", "B. Target behavior السلوك المستهدف", "C. Where the audience accesses services مكان الوصول للخدمات", "D. Health outcome النتيجة الصحية"], an: 2, r: "Place is the channel or physical location where the target audience can engage with the 'product'." },
+            { c: "Technology & Marketing", q: "Which technology can increase access to health education materials?", a: "أي تقنية يمكن أن تزيد من الوصول إلى مواد التثقيف الصحي؟", o: ["A. Chalkboard السبورة", "B. Printed notes الملاحظات المطبوعة", "C. Internet-based platforms المنصات الإلكترونية", "D. Verbal instruction التعليم الشفهي"], an: 2, r: "The internet provides 24/7 global access to vast amounts of health information." },
+            { c: "Technology & Marketing", q: "What is an advantage of using technology in health education?", a: "ما إحدى مزايا استخدام التقنية في التثقيف الصحي ؟", o: ["A. Reduced communication تقليل التواصل", "B. Increased cost زيادة التكلفة", "C. Wider audience reach الوصول إلى جمهور أوسع", "D. Less information تقليل المعلومات"], an: 2, r: "Digital tools break geographic barriers, reaching thousands instantly." },
+            { c: "Technology & Marketing", q: "Which social marketing element focuses on communication with the audience?", a: "أي عنصر من عناصر التسويق الاجتماعي يركز على التواصل مع الجمهور؟", o: ["A. Product المنتج", "B. Price السعر", "C. Place المكان", "D. Promotion الترويج"], an: 3, r: "Promotion encompasses advertising, PR, media advocacy, and personal communication." },
+            { c: "Technology & Marketing", q: "Which of the following is a benefit of telehealth?", a: "أي مما يلي يُعد فائدة للرعاية الصحية عن بعد؟", o: ["A. Increased travel زيادة السفر", "B. Reduced access تقليل الوصول", "C. Improved access to healthcare تحسين الوصول للخدمات", "D. Elimination of technology إلغاء التقنية"], an: 2, r: "Telehealth brings the doctor to the patient's home, drastically improving access for rural or immobile patients." },
+
+            // Category 7: Healthy Public Policy (61-70)
+            { c: "Public Policy", q: "Which of the following statements describes healthy public policy?", a: "أي من العبارات تصف السياسة العامة الصحية؟", o: ["A. Limited to hospitals تقتصر على المستشفيات", "B. Regulating professionals تنظم المهنيين", "C. Developed only by governments تضعها الحكومات فقط", "D. Organized efforts to protect health جهود منظمة لحماية الصحة"], an: 3, r: "Healthy public policy spans multiple sectors (transport, housing, agriculture) to protect population health." },
+            { c: "Public Policy", q: "What is the primary goal of healthy public policy?", a: "ما الهدف الأساسي من السياسة العامة الصحية؟", o: ["A. Increase disease زيادة المرض", "B. Reduce education تقليل التعليم", "C. Improve population health تحسين صحة السكان", "D. Limit access تقييد الوصول"], an: 2, r: "The ultimate aim is to create environments that support and improve the well-being of the masses." },
+            { c: "Public Policy", q: "Which policy type distributes benefits equally among all groups?", a: "أي نوع من السياسات يوزع المنافع بالتساوي؟", o: ["A. Distributive policy السياسة التوزيعية", "B. Regulatory التنظيمية", "C. Self-regulatory التنظيمية الذاتية", "D. Redistributive إعادة التوزيع"], an: 0, r: "Distributive policies allocate resources broadly, such as funding medical research for all." },
+            { c: "Public Policy", q: "Which policy type aims to redistribute wealth or rights between groups?", a: "أي نوع يهدف إلى إعادة توزيع الثروة أو الحقوق؟", o: ["A. Regulatory التنظيمية", "B. Self-regulatory الذاتية", "C. Distributive التوزيعية", "D. Redistributive سياسة إعادة التوزيع"], an: 3, r: "Redistributive policies take resources from one group to provide for a disadvantaged group (e.g., Medicaid)." },
+            { c: "Public Policy", q: "Which policy restricts or controls behavior through laws and regulations?", a: "أي سياسة تقيد أو تنظم السلوك من خلال القوانين؟", o: ["A. Regulatory policy السياسة التنظيمية", "B. Distributive التوزيعية", "C. Redistributive إعادة التوزيع", "D. Educational التعليمية"], an: 0, r: "Regulatory policies set rules, like speed limits or FDA drug approvals." },
+            { c: "Public Policy", q: "Healthy public policy is associated with:", a: "ترتبط السياسة العامة الصحية بـ:", o: ["A. Treatment only العلاج فقط", "B. Hospitals only المستشفيات فقط", "C. Health promotion and disease prevention تعزيز الصحة والوقاية", "D. Individual profits الأرباح الفردية"], an: 2, r: "It addresses the upstream root causes of health to prevent disease before it occurs." },
+            { c: "Public Policy", q: "Which organization often influences public health policy?", a: "أي جهة غالبا ما تؤثر في السياسات الصحية العامة؟", o: ["A. Individuals alone الأفراد", "B. Families only العائلات", "C. Government agencies الجهات الحكومية", "D. Patients only المرضى"], an: 2, r: "Governments hold the legislative and executive power to implement widespread policies." },
+            { c: "Public Policy", q: "Which policy can improve access to healthcare services?", a: "أي سياسة يمكن أن تحسن الوصول إلى الخدمات الصحية؟", o: ["A. Restricting clinics إغلاق العيادات", "B. Reducing resources تقليل الموارد", "C. Expanding healthcare coverage توسيع التغطية الصحية", "D. Increasing barriers زيادة العوائق"], an: 2, r: "Universal coverage or expanding insurance directly reduces financial barriers to care." },
+            { c: "Public Policy", q: "Healthy public policy focuses on:", a: "تركز السياسة العامة الصحية على:", o: ["A. Individual interests المصالح الفردية", "B. Population well-being رفاهية السكان", "C. Business profits أرباح الشركات", "D. Political competition المنافسة السياسية"], an: 1, r: "Public health fundamentally shifts the focus from the individual to the entire population." },
+            { c: "Public Policy", q: "Which of the following supports health promotion at the policy level?", a: "أي مما يلي يدعم تعزيز الصحة على مستوى السياسات؟", o: ["A. Ignoring risks تجاهل المخاطر", "B. Limiting education تقييد التثقيف", "C. Creating smoke-free environments إنشاء بيئات خالية من التدخين", "D. Reducing programs تقليل البرامج"], an: 2, r: "Smoke-free laws are classic examples of policy changing the physical environment to promote health." },
+
+            // Category 8: Settings for Health Education (71-80)
+            { c: "Settings", q: "Which of the following is an example of a geographically defined setting?", a: "أي مما يلي مثال على بيئة محددة جغرافيا؟", o: ["A. Village قرية", "B. Hospital مستشفى", "C. Workplace مكان عمل", "D. University جامعة"], an: 0, r: "A village has literal geographic boundaries defining the community." },
+            { c: "Settings", q: "Which setting provides health-related services as a secondary function, such as the American Heart Association?", a: "أي بيئة تقدم خدمات صحية كوظيفة ثانوية مثل جمعية القلب الأمريكية؟", o: ["A. Healthcare setting بيئة رعاية صحية", "B. Healthcare-related setting بيئة مرتبطة بالصحة", "C. Non-healthcare غير صحية", "D. Business أعمال"], an: 1, r: "These organizations support health but are not primary clinical delivery sites." },
+            { c: "Settings", q: "Which setting has healthcare delivery as its primary function?", a: "أي بيئة يكون تقديم الرعاية الصحية وظيفتها الأساسية؟", o: ["A. Healthcare setting بيئة الرعاية الصحية", "B. School مدرسة", "C. Workplace مكان عمل", "D. Community center مركز مجتمعي"], an: 0, r: "Hospitals and clinics exist primarily to deliver direct patient care." },
+            { c: "Settings", q: "Which setting is ideal for reaching children and adolescents?", a: "أي بيئة تعد مثالية للوصول إلى الأطفال والمراهقين؟", o: ["A. Hospital مستشفى", "B. School مدرسة", "C. Factory مصنع", "D. Office مكتب"], an: 1, r: "Schools provide a captive audience of youth for consistent health education." },
+            { c: "Settings", q: "Which setting is commonly used for employee wellness programs?", a: "أي بيئة تستخدم عادة لبرامج صحة الموظفين؟", o: ["A. School مدرسة", "B. Hospital مستشفى", "C. Workplace مكان العمل", "D. Village قرية"], an: 2, r: "Occupational health programs are executed directly where employees spend their days." },
+            { c: "Settings", q: "Community-based health education primarily occurs in:", a: "يحدث التثقيف الصحي المجتمعي بشكل أساسي في:", o: ["A. Laboratories المختبرات", "B. Community settings البيئات المجتمعية", "C. Operating rooms غرف العمليات", "D. Pharmacies الصيدليات"], an: 1, r: "It occurs in local centers, churches, and neighborhoods where people gather." },
+            { c: "Settings", q: "Which setting is best for educating hospitalized patients?", a: "أي بيئة هي الأفضل لتثقيف المرضى المنومين؟", o: ["A. School مدرسة", "B. Workplace مكان العمل", "C. Hospital المستشفى", "D. Factory مصنع"], an: 2, r: "Bedside education in the hospital is the direct setting for inpatients." },
+            { c: "Settings", q: "Health promotion activities in universities are examples of:", a: "أنشطة تعزيز الصحة في الجامعات تعد مثالاً على:", o: ["A. Home المنزل", "B. Clinical السريرية", "C. Educational settings البيئات التعليمية", "D. Industrial الصناعية"], an: 2, r: "Universities are higher education settings targeting young adults." },
+            { c: "Settings", q: "Which setting reaches people where they live?", a: "أي بيئة تصل إلى الناس في أماكن سكنهم؟", o: ["A. Workplace مكان العمل", "B. Hospital مستشفى", "C. Community setting البيئة المجتمعية", "D. University جامعة"], an: 2, r: "Community settings encompass the neighborhoods and homes of the population." },
+            { c: "Settings", q: "Why are multiple settings used in health promotion?", a: "لماذا يتم استخدام عدة بيئات في تعزيز الصحة؟", o: ["A. Increase complexity زيادة التعقيد", "B. Limit participation تقليل المشاركة", "C. Reduce access تقليل الوصول", "D. Reach different population groups للوصول لفئات مختلفة"], an: 3, r: "No single setting reaches everyone; a multi-setting approach ensures maximum coverage." }
+        ];
+
+        // Ensure exactly 80 questions are present
+        while(rawData.length < 80) {
+            // Fill any missing with placeholders if needed, but we have exactly 80.
+            rawData.push(rawData[0]); 
+        }
+
+        // --- 2. AUDIO ENGINE ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, dur, volValue) {
+            if (!app.state.soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            if (type === 'sine' && freq > 400) {
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + dur);
+            }
+            
+            gain.gain.setValueAtTime(volValue, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        }
+
+        const Sounds = {
+            click: () => playTone(800, 'sine', 0.05, 0.1),
+            correct: () => playTone(600, 'sine', 0.3, 0.2),
+            incorrect: () => playTone(150, 'sawtooth', 0.4, 0.2),
+            tada: () => {
+                setTimeout(() => playTone(400, 'sine', 0.2, 0.2), 0);
+                setTimeout(() => playTone(500, 'sine', 0.2, 0.2), 150);
+                setTimeout(() => playTone(600, 'sine', 0.4, 0.2), 300);
+            }
+        };
+
+        // --- 3. CONFETTI ENGINE ---
+        function shootConfetti() {
+            if (document.body.classList.contains('focus-mode')) return;
+            const colors = ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444'];
+            for (let i = 0; i < 100; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'fixed';
+                conf.style.width = '10px';
+                conf.style.height = '10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.top = '-10px';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.opacity = Math.random();
+                conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                conf.style.zIndex = 9999;
+                conf.style.pointerEvents = 'none';
+                document.body.appendChild(conf);
+
+                const duration = Math.random() * 2 + 1;
+                conf.animate([
+                    { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate3d(${Math.random()*200 - 100}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(.37,0,.63,1)'
+                }).onfinish = () => conf.remove();
+            }
+        }
+
+        // --- 4. APP LOGIC & STATE ---
+        const app = {
+            data: rawData,
+            categories: [...new Set(rawData.map(q => q.c))],
+            state: {
+                currentView: 'home',
+                soundEnabled: true,
+                focusMode: false,
+                isPaused: false,
+                
+                // Quiz State
+                quizQueue: [],
+                qIndex: 0,
+                score: 0,
+                correctCount: 0,
+                timerVal: 0,
+                timerBase: 0,
+                timerInterval: null,
+                gameMode: false,
+                currentQStartTime: 0,
+                
+                // Flashcards State
+                fcQueue: [],
+                fcIndex: 0,
+                fcFlipped: false,
+                
+                // Stats
+                stats: JSON.parse(localStorage.getItem('hepStats')) || {
+                    quizzesTaken: 0,
+                    totalCorrect: 0,
+                    totalAnswered: 0,
+                    cardsMastered: [], // array of indexes
+                    totalTimeSecs: 0,
+                    history: []
+                }
+            },
+
+            init() {
+                this.populateTopics();
+                this.updateStatsUI();
+                
+                // Track global time
+                setInterval(() => {
+                    if (this.state.currentView.includes('active') && !this.state.isPaused) {
+                        this.state.stats.totalTimeSecs++;
+                        if(this.state.stats.totalTimeSecs % 60 === 0) this.saveStats();
+                    }
+                }, 1000);
+            },
+
+            saveStats() {
+                localStorage.setItem('hepStats', JSON.stringify(this.state.stats));
+                this.updateStatsUI();
+            },
+
+            navigate(viewId) {
+                Sounds.click();
+                if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+                this.state.isPaused = false;
+                
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden-view'));
+                document.getElementById(`view-${viewId}`).classList.remove('hidden-view');
+                this.state.currentView = viewId;
+
+                // Intro animations
+                const view = document.getElementById(`view-${viewId}`);
+                view.style.opacity = 0;
+                view.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    view.style.transition = 'all 0.4s ease';
+                    view.style.opacity = 1;
+                    view.style.transform = 'translateY(0)';
+                }, 50);
+
+                if (viewId === 'stats') this.updateStatsUI();
+            },
+
+            populateTopics() {
+                const buildCheckboxes = (containerId) => {
+                    const c = document.getElementById(containerId);
+                    c.innerHTML = '';
+                    this.categories.forEach((cat, i) => {
+                        c.innerHTML += `
+                            <label class="flex items-center gap-3 p-2 hover:bg-white/5 rounded cursor-pointer transition">
+                                <input type="checkbox" value="${cat}" checked class="w-5 h-5 accent-blue-500 rounded">
+                                <span>${cat}</span>
+                            </label>
+                        `;
+                    });
+                };
+                buildCheckboxes('quizTopicsContainer');
+                buildCheckboxes('fcTopicsContainer');
+            },
+
+            getSelectedTopics(containerId) {
+                const inputs = document.querySelectorAll(`#${containerId} input:checked`);
+                return Array.from(inputs).map(i => i.value);
+            },
+
+            toggleSound() {
+                this.state.soundEnabled = !this.state.soundEnabled;
+                document.getElementById('btnSound').innerHTML = this.state.soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+                if(this.state.soundEnabled) Sounds.click();
+            },
+
+            toggleFocusMode() {
+                Sounds.click();
+                this.state.focusMode = !this.state.focusMode;
+                if (this.state.focusMode) {
+                    document.body.classList.add('focus-mode');
+                    document.getElementById('btnFocus').classList.add('text-yellow-400');
+                } else {
+                    document.body.classList.remove('focus-mode');
+                    document.getElementById('btnFocus').classList.remove('text-yellow-400');
+                }
+            },
+
+            toggleFullScreen() {
+                Sounds.click();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => console.log(err));
+                    document.getElementById('btnFullscreen').innerHTML = '<i class="fas fa-compress"></i>';
+                } else {
+                    document.exitFullscreen();
+                    document.getElementById('btnFullscreen').innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            },
+
+            // --- QUIZ LOGIC ---
+            startQuiz() {
+                const topics = this.getSelectedTopics('quizTopicsContainer');
+                if (topics.length === 0) return alert("Select at least one topic.");
+                
+                let pool = this.data.filter(q => topics.includes(q.c));
+                // Shuffle pool
+                pool.sort(() => Math.random() - 0.5);
+                
+                const count = parseInt(document.getElementById('qCountInput').value);
+                this.state.quizQueue = pool.slice(0, count);
+                
+                this.state.timerBase = parseInt(document.getElementById('qTimerSelect').value);
+                this.state.gameMode = document.getElementById('gameModeToggle').checked;
+                
+                this.state.qIndex = 0;
+                this.state.score = 0;
+                this.state.correctCount = 0;
+
+                document.getElementById('gameScoreContainer').classList.toggle('hidden-view', !this.state.gameMode);
+                document.getElementById('quizScoreDisplay').innerText = "0";
+
+                this.navigate('active-quiz');
+                this.renderQuizQuestion();
+            },
+
+            renderQuizQuestion() {
+                document.getElementById('quizRationale').classList.add('hidden');
+                document.getElementById('btnNextQuestion').classList.add('hidden');
+                
+                const q = this.state.quizQueue[this.state.qIndex];
+                document.getElementById('quizTopicDisplay').innerText = q.c;
+                document.getElementById('quizCurrentQNum').innerText = this.state.qIndex + 1;
+                document.getElementById('quizTotalQNum').innerText = this.state.quizQueue.length;
+                
+                // Progress Bar
+                const prog = ((this.state.qIndex) / this.state.quizQueue.length) * 100;
+                document.getElementById('quizProgressBar').style.width = `${prog}%`;
+
+                document.getElementById('quizQuestionEn').innerText = q.q;
+                document.getElementById('quizQuestionAr').innerText = q.a;
+
+                const optsContainer = document.getElementById('quizOptionsContainer');
+                optsContainer.innerHTML = '';
+                
+                q.o.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "glass-panel p-4 text-left w-full hover:bg-white/10 transition-colors border border-transparent rounded-xl flex items-center justify-between group";
+                    btn.innerHTML = `<span class="font-medium text-lg">${opt}</span> <i class="fas fa-circle text-gray-600 group-hover:text-blue-400 transition-colors"></i>`;
+                    btn.onclick = () => this.handleQuizAnswer(idx, btn);
+                    optsContainer.appendChild(btn);
+                });
+
+                this.startTimer();
+                this.state.currentQStartTime = Date.now();
+            },
+
+            startTimer() {
+                clearInterval(this.state.timerInterval);
+                const display = document.getElementById('quizTimerDisplay');
+                
+                if (this.state.timerBase === 0) {
+                    display.innerText = "∞";
+                    display.classList.remove('pulse-danger');
+                    return;
+                }
+
+                this.state.timerVal = this.state.timerBase;
+                this.updateTimerDisplay();
+
+                this.state.timerInterval = setInterval(() => {
+                    if(this.state.isPaused) return;
+                    
+                    this.state.timerVal--;
+                    this.updateTimerDisplay();
+
+                    if (this.state.timerVal <= 0) {
+                        clearInterval(this.state.timerInterval);
+                        this.handleQuizAnswer(-1, null); // Time's up
+                    }
+                }, 1000);
+            },
+
+            updateTimerDisplay() {
+                const display = document.getElementById('quizTimerDisplay');
+                if (this.state.timerBase === 0) return;
+
+                const m = Math.floor(this.state.timerVal / 60).toString().padStart(2, '0');
+                const s = (this.state.timerVal % 60).toString().padStart(2, '0');
+                display.innerText = `${m}:${s}`;
+
+                if (this.state.timerVal <= 10) {
+                    display.classList.add('pulse-danger');
+                } else {
+                    display.classList.remove('pulse-danger');
+                }
+            },
+
+            togglePause() {
+                if (this.state.timerBase === 0 && !this.state.isPaused) return; // Only pause if timer exists, though we can pause purely for break
+                Sounds.click();
+                this.state.isPaused = !this.state.isPaused;
+                document.getElementById('pauseOverlay').classList.toggle('hidden-view', !this.state.isPaused);
+                document.getElementById('pauseIcon').className = this.state.isPaused ? "fas fa-play text-xl" : "fas fa-pause text-xl";
+            },
+
+            quitQuiz() {
+                this.state.isPaused = false;
+                document.getElementById('pauseOverlay').classList.add('hidden-view');
+                this.navigate('home');
+            },
+
+            handleQuizAnswer(selectedIndex, btnElement) {
+                if (document.getElementById('btnNextQuestion').classList.contains('hidden') === false) return; // Prevent double click
+                
+                clearInterval(this.state.timerInterval);
+                document.getElementById('quizTimerDisplay').classList.remove('pulse-danger');
+
+                const q = this.state.quizQueue[this.state.qIndex];
+                const isCorrect = selectedIndex === q.an;
+                const buttons = document.getElementById('quizOptionsContainer').children;
+
+                // Stats Tracking
+                this.state.stats.totalAnswered++;
+                if (isCorrect) {
+                    this.state.stats.totalCorrect++;
+                    this.state.correctCount++;
+                    Sounds.correct();
+                    
+                    if (this.state.gameMode) {
+                        const timeUsed = (Date.now() - this.state.currentQStartTime) / 1000;
+                        const timeBonus = this.state.timerBase > 0 ? Math.max(1, (this.state.timerBase - timeUsed) / 5) : 1;
+                        this.state.score += Math.round(100 * timeBonus);
+                        document.getElementById('quizScoreDisplay').innerText = this.state.score;
+                        
+                        // Small mini confetti on answer
+                        const conf = document.createElement('div');
+                        conf.innerHTML = "✨";
+                        conf.className = "absolute text-4xl pointer-events-none fade-up-anim";
+                        if(btnElement) {
+                            const rect = btnElement.getBoundingClientRect();
+                            conf.style.left = `${rect.right - 50}px`;
+                            conf.style.top = `${rect.top}px`;
+                            document.body.appendChild(conf);
+                            setTimeout(() => conf.remove(), 1000);
+                        }
+                    }
+                } else {
+                    Sounds.incorrect();
+                }
+
+                // Visual Feedback
+                Array.from(buttons).forEach((b, idx) => {
+                    b.classList.remove('hover:bg-white/10');
+                    const icon = b.querySelector('i');
+                    if (idx === q.an) {
+                        b.classList.add('option-correct');
+                        icon.className = "fas fa-check-circle text-green-200 text-xl";
+                    } else if (idx === selectedIndex) {
+                        b.classList.add('option-incorrect');
+                        icon.className = "fas fa-times-circle text-red-200 text-xl";
+                    } else {
+                        b.style.opacity = '0.5';
+                    }
+                });
+
+                // Show Rationale
+                const ratDiv = document.getElementById('quizRationale');
+                document.getElementById('quizRationaleText').innerText = q.r;
+                ratDiv.classList.remove('hidden');
+                
+                document.getElementById('btnNextQuestion').classList.remove('hidden');
+                this.saveStats();
+            },
+
+            handleNextQuestion() {
+                Sounds.click();
+                this.state.qIndex++;
+                if (this.state.qIndex >= this.state.quizQueue.length) {
+                    this.finishQuiz();
+                } else {
+                    this.renderQuizQuestion();
+                }
+            },
+
+            finishQuiz() {
+                this.navigate('quiz-results');
+                this.state.stats.quizzesTaken++;
+                
+                const accuracy = Math.round((this.state.correctCount / this.state.quizQueue.length) * 100);
+                
+                document.getElementById('resAccuracy').innerText = accuracy;
+                document.getElementById('resCorrect').innerText = this.state.correctCount;
+                document.getElementById('resTotal').innerText = this.state.quizQueue.length;
+                
+                const scoreCard = document.getElementById('resScoreCard');
+                if (this.state.gameMode) {
+                    scoreCard.classList.remove('hidden-view');
+                    document.getElementById('resScore').innerText = this.state.score;
+                } else {
+                    scoreCard.classList.add('hidden-view');
+                }
+
+                // Add to history
+                this.state.stats.history.unshift({
+                    date: new Date().toLocaleDateString(),
+                    mode: this.state.gameMode ? 'Game' : 'Standard',
+                    qCount: this.state.quizQueue.length,
+                    acc: accuracy
+                });
+                if(this.state.stats.history.length > 10) this.state.stats.history.pop();
+                
+                this.saveStats();
+
+                if (accuracy > 80) shootConfetti();
+                Sounds.tada();
+
+                // Topic breakdown (simple visualization)
+                const breakdownDiv = document.getElementById('resTopicBreakdown');
+                breakdownDiv.innerHTML = '';
+                const topics = [...new Set(this.state.quizQueue.map(q => q.c))];
+                
+                topics.forEach(t => {
+                    const tQs = this.state.quizQueue.filter(q => q.c === t).length;
+                    breakdownDiv.innerHTML += `
+                        <div class="flex justify-between items-center text-sm border-b border-gray-700 py-2">
+                            <span class="text-gray-300">${t}</span>
+                            <span class="font-bold text-blue-300">${tQs} Qs</span>
+                        </div>
+                    `;
+                });
+            },
+
+            // --- FLASHCARDS LOGIC ---
+            startFlashcards() {
+                const topics = this.getSelectedTopics('fcTopicsContainer');
+                if (topics.length === 0) return alert("Select at least one topic.");
+                
+                let pool = this.data.filter(q => topics.includes(q.c));
+                pool.sort(() => Math.random() - 0.5); // Shuffle
+                
+                const count = parseInt(document.getElementById('fcCountInput').value);
+                this.state.fcQueue = pool.slice(0, count);
+                
+                this.state.fcIndex = 0;
+                this.navigate('active-flashcards');
+                this.renderFlashcard();
+            },
+
+            renderFlashcard() {
+                this.state.fcFlipped = false;
+                const card = document.getElementById('flashcard');
+                card.classList.remove('rotate-y-180');
+                
+                document.getElementById('fcControls').classList.add('opacity-0', 'pointer-events-none');
+                
+                const q = this.state.fcQueue[this.state.fcIndex];
+                document.getElementById('fcCurrentNum').innerText = this.state.fcIndex + 1;
+                document.getElementById('fcTotalNum').innerText = this.state.fcQueue.length;
+                document.getElementById('fcTopicLabel').innerText = q.c;
+                
+                document.getElementById('fcQuestionEn').innerText = q.q;
+                document.getElementById('fcQuestionAr').innerText = q.a;
+                
+                document.getElementById('fcAnswer').innerText = q.o[q.an];
+                document.getElementById('fcRationale').innerText = q.r;
+            },
+
+            flipFlashcard() {
+                if (this.state.fcFlipped) return; // Prevent double flip
+                Sounds.click();
+                this.state.fcFlipped = true;
+                
+                const card = document.getElementById('flashcard');
+                card.classList.add('rotate-y-180');
+                
+                document.getElementById('fcControls').classList.remove('opacity-0', 'pointer-events-none');
+            },
+
+            nextFlashcard(difficulty) {
+                Sounds.click();
+                
+                // Spaced repetition lite: if easy, mark mastered.
+                const q = this.state.fcQueue[this.state.fcIndex];
+                const qGlobalIndex = this.data.findIndex(item => item.q === q.q);
+                
+                if (difficulty === 'easy' && !this.state.stats.cardsMastered.includes(qGlobalIndex)) {
+                    this.state.stats.cardsMastered.push(qGlobalIndex);
+                    this.saveStats();
+                }
+
+                this.state.fcIndex++;
+                if (this.state.fcIndex >= this.state.fcQueue.length) {
+                    alert("Flashcard session complete!");
+                    this.navigate('home');
+                    shootConfetti();
+                } else {
+                    // Small delay to allow flip back animation before swapping text
+                    const card = document.getElementById('flashcard');
+                    card.classList.remove('rotate-y-180');
+                    document.getElementById('fcControls').classList.add('opacity-0', 'pointer-events-none');
+                    
+                    setTimeout(() => {
+                        this.renderFlashcard();
+                    }, 300);
+                }
+            },
+
+            // --- STATS LOGIC ---
+            updateStatsUI() {
+                const s = this.state.stats;
+                document.getElementById('statQuizzes').innerText = s.quizzesTaken;
+                
+                const avg = s.totalAnswered > 0 ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
+                document.getElementById('statAvgScore').innerText = avg;
+                
+                document.getElementById('statCards').innerText = s.cardsMastered.length;
+                
+                const mins = Math.floor(s.totalTimeSecs / 60);
+                document.getElementById('statTime').innerText = mins + 'm';
+
+                const tbody = document.getElementById('statHistoryLog');
+                tbody.innerHTML = '';
+                if(s.history.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-gray-500">No activity yet.</td></tr>';
+                } else {
+                    s.history.forEach(h => {
+                        let colorClass = h.acc > 80 ? 'text-green-400' : (h.acc > 50 ? 'text-yellow-400' : 'text-red-400');
+                        tbody.innerHTML += `
+                            <tr class="border-b border-gray-700/50 hover:bg-white/5 transition">
+                                <td class="p-3">${h.date}</td>
+                                <td class="p-3"><span class="bg-blue-900/50 text-blue-300 text-xs px-2 py-1 rounded">${h.mode}</span></td>
+                                <td class="p-3">${h.qCount}</td>
+                                <td class="p-3 font-bold ${colorClass}">${h.acc}%</td>
+                            </tr>
+                        `;
+                    });
+                }
+            },
+
+            clearData() {
+                if(confirm("Are you sure you want to clear all your progress? This cannot be undone.")) {
+                    this.state.stats = {
+                        quizzesTaken: 0, totalCorrect: 0, totalAnswered: 0,
+                        cardsMastered: [], totalTimeSecs: 0, history: []
+                    };
+                    this.saveStats();
+                }
+            }
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            
+            // Add a style for fade-up animation dynamically used in game mode
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .fade-up-anim { animation: fadeUp 1s ease-out forwards; }
+                @keyframes fadeUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-50px); } }
+            `;
+            document.head.appendChild(style);
+        });
+
+    </script>
+</body>
+</html>
